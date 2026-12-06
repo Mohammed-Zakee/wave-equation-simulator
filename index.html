@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Strike a virtual drumhead and explore the damped wave equation in an interactive 3D finite-difference simulation.">
+  <meta property="og:title" content="Drumhead — a wave equation you can play">
+  <meta property="og:description" content="Strike a virtual membrane and explore the damped wave equation in an interactive 3D simulation.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://mohammed-zakee.github.io/wave-equation-simulator/assets/linkedin-wave-simulator.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Drumhead — a wave equation you can play</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2b;--line:#20364b;--text:#edf5fb;--muted:#91a9bd;--cyan:#58e0ec;--violet:#a88aff;--orange:#ff997b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% 36%,#102b3a 0,#07111f 54%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input{font:inherit}button{color:inherit}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+    .shell{max-width:1440px;margin:auto;padding:26px clamp(16px,3vw,44px) 34px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.02em}.brand-mark{width:31px;height:31px;border:1px solid #4ecdd9;border-radius:50%;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 20px #40d0e733}.brand-mark::after{content:"";width:12px;height:12px;border:1px solid var(--violet);border-radius:50%}.github{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:#c6d8e7;font-size:13px}
+    .hero{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}.eyebrow{text-transform:uppercase;color:var(--cyan);font-weight:700;letter-spacing:.16em;font-size:11px}.hero h1{font-size:clamp(26px,4vw,43px);line-height:1.08;margin:8px 0 8px;letter-spacing:-.04em}.hero p{color:var(--muted);margin:0;max-width:660px}.equation{white-space:nowrap;border:1px solid #29475c;background:#0b1a2a99;border-radius:12px;padding:13px 18px;font:19px/1.1 Georgia,serif;color:#dceaf4}.equation small{display:block;margin-bottom:5px;font:700 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:stretch}.stage,.panel{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#0e1d2eeb,#091624f2);box-shadow:0 18px 60px #0003}.stage{position:relative;min-height:530px;overflow:hidden}.canvas-wrap{position:absolute;inset:0}.canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.stage-label{position:absolute;left:18px;top:16px;color:#9bb3c6;font-size:10px;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}.strike-hint{position:absolute;bottom:17px;left:18px;border:1px solid #274256;background:#091624cc;color:#a9c0d1;border-radius:999px;padding:7px 12px;font-size:11px;pointer-events:none}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ce6c2;margin-right:7px;box-shadow:0 0 10px #6ce6c2}
+    .panel{padding:19px 18px;display:flex;flex-direction:column;gap:17px}.panel h2{font-size:14px;letter-spacing:.03em;margin:0}.control{display:grid;gap:8px}.control-head{display:flex;justify-content:space-between;align-items:center;color:#cbd9e4;font-size:12px}.value{color:var(--cyan);font-variant-numeric:tabular-nums}.range{width:100%;accent-color:var(--cyan)}.subtle{color:var(--muted);font-size:10px;margin-top:-3px}.button-row{display:flex;gap:8px}.button{border:1px solid #2a455a;background:#112538;border-radius:9px;padding:9px 12px;font-size:12px;cursor:pointer;transition:background .18s,border .18s}.button:hover{background:#18344a;border-color:#4b8198}.button.primary{background:#12394a;border-color:#2c7886;color:#baf7fa}.button.full{width:100%}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.preset{padding:8px 5px;font-size:10px;text-align:center}.preset[aria-pressed="true"]{border-color:#48bfca;background:#113744;color:#baf7fa}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px;border:1px solid #1e3448;border-radius:10px;background:#081522}.stat span{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}.stat strong{display:block;margin-top:4px;font-size:17px;font-variant-numeric:tabular-nums;font-weight:650}.divider{height:1px;background:var(--line)}
+    .foot{display:flex;justify-content:space-between;gap:16px;margin-top:15px;color:#71899c;font-size:10px}.foot code{color:#96b2c5}.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:500px}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.panel h2,.stats,.divider{grid-column:1/-1}.equation{font-size:16px}}
+    @media(max-width:580px){.shell{padding-top:17px}.topbar{margin-bottom:20px}.hero{display:block}.equation{display:inline-block;margin-top:15px}.stage{min-height:380px}.panel{grid-template-columns:1fr}.panel h2,.stats,.divider{grid-column:auto}.foot{display:block}.foot span{display:block;margin-top:4px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>DRUMHEAD / LAB</span></div>
+      <a class="github" href="https://github.com/Mohammed-Zakee/wave-equation-simulator" target="_blank" rel="noreferrer">View source on GitHub ↗</a>
+    </header>
+    <section class="hero" aria-labelledby="title">
+      <div><div class="eyebrow">Numerical physics · finite differences</div><h1 id="title">A drum is struck. <span style="color:var(--cyan)">Waves travel.</span></h1><p>Click anywhere on the membrane to strike it. Tune the damping and watch the wave reflect from the fixed rim.</p></div>
+      <div class="equation" aria-label="u double time derivative plus two gamma u time derivative equals c squared Laplacian u"><small>DAMPED WAVE EQUATION</small>uₜₜ + 2γuₜ = c²∇²u</div>
+    </section>
+    <section class="layout" aria-label="Interactive drumhead simulator">
+      <div class="stage" id="stage"><div class="canvas-wrap"><canvas id="membrane" aria-label="Interactive 3D drum membrane. Click or tap inside the rim to strike."></canvas></div><div class="stage-label"><span class="live-dot"></span><span id="stateLabel">Simulation running</span></div><div class="strike-hint">Click / tap the surface to strike</div></div>
+      <aside class="panel" aria-label="Simulation controls">
+        <h2>Simulation controls</h2>
+        <div class="control"><div class="control-head"><label for="damping">Damping</label><output class="value" id="dampingOut">0.12</output></div><input class="range" id="damping" type="range" min="0" max="0.65" step="0.01" value="0.12"><div class="subtle">Energy lost to the membrane each second</div></div>
+        <div class="control"><div class="control-head"><label for="speed">Wave speed</label><output class="value" id="speedOut">1.00</output></div><input class="range" id="speed" type="range" min="0.5" max="2" step="0.05" value="1"><div class="subtle">Propagation speed (normalized units)</div></div>
+        <div class="control"><div class="control-head"><span>Strike pattern</span><span class="value">PRESETS</span></div><div class="presets" role="group" aria-label="Strike pattern"><button class="button preset" data-preset="center" aria-pressed="true">Center</button><button class="button preset" data-preset="offcenter" aria-pressed="false">Off-center</button><button class="button preset" data-preset="double" aria-pressed="false">Double</button></div></div>
+        <div class="button-row"><button class="button primary full" id="play">Pause</button><button class="button full" id="reset">Reset</button></div>
+        <div class="divider"></div>
+        <div class="stats" aria-live="polite"><div class="stat"><span>Time</span><strong id="timeStat">0.00 s</strong></div><div class="stat"><span>Peak</span><strong id="peakStat">1.000</strong></div><div class="stat"><span>Grid</span><strong>61 × 61</strong></div><div class="stat"><span>Courant</span><strong>0.45</strong></div></div>
+        <div class="subtle">Stable explicit update · five-point Laplacian · circular fixed boundary</div>
+      </aside>
+    </section>
+    <footer class="foot"><span>Built with a small JavaScript finite-difference solver. The companion desktop solver uses NumPy + Matplotlib.</span><span><code>Δt = 0.45 Δx / c</code> · energy dissipates as γ increases</span></footer>
+  </main>
+  <script>
+  (() => {
+    "use strict";
+    const N = 61, COURANT = 0.45, RADIUS = 1, dx = 2 * RADIUS / (N - 1);
+    const mask = new Uint8Array(N * N), coords = new Float64Array(N);
+    for (let i = 0; i < N; i++) coords[i] = -RADIUS + i * dx;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) mask[j*N+i] = (coords[i]**2 + coords[j]**2 <= 1) ? 1 : 0;
+    let prev = new Float32Array(N*N), curr = new Float32Array(N*N), next = new Float32Array(N*N);
+    let gamma = 0.12, speed = 1, time = 0, running = true, frame = 0, preset = "center";
+    const canvas = document.getElementById("membrane"), ctx = canvas.getContext("2d", {alpha:false});
+    const $ = (id) => document.getElementById(id);
+    function strike(x=0,y=0,amp=1,width=0.09){
+      for(let j=1;j<N-1;j++) for(let i=1;i<N-1;i++) { if(!mask[j*N+i]) continue; const dx0=coords[i]-x,dy0=coords[j]-y; curr[j*N+i] += amp*Math.exp(-(dx0*dx0+dy0*dy0)/(2*width*width)); }
+    }
+    function reset(){prev.fill(0);curr.fill(0);next.fill(0);time=0;if(preset==="center")strike(0,0);else if(preset==="offcenter")strike(-0.38,0.18);else{strike(-0.3,0,0.72,0.08);strike(0.3,0,0.72,0.08);} updateStats();}
+    function step(count=2){
+      const dt=COURANT*dx/speed, k=(speed*dt/dx)**2, damp=gamma*dt;
+      for(let s=0;s<count;s++){
+        next.fill(0);
+        for(let j=1;j<N-1;j++) for(let i=1;i<N-1;i++){
+          const q=j*N+i;if(!mask[q])continue;
+          const lap=curr[q-1]+curr[q+1]+curr[q-N]+curr[q+N]-4*curr[q];
+          next[q]=(2*curr[q]-(1-damp)*prev[q]+k*lap)/(1+damp);
+        }
+        const tmp=prev;prev=curr;curr=next;next=tmp;time+=dt;
+      }
+    }
+    function resize(){const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+    function vertex(i,j,cx,cy,scale,vertical){const u=curr[j*N+i],x=coords[i],y=coords[j];return [cx+scale*(0.82*x-0.58*y),cy+scale*(0.30*x+0.30*y)-u*vertical,u];}
+    function color(v){const t=Math.max(-1,Math.min(1,v)); if(t<0){const a=-t;return `rgb(${Math.round(31+82*a)},${Math.round(74+112*a)},${Math.round(99+156*a)})`;}return `rgb(${Math.round(39+216*t)},${Math.round(94+72*(1-t))},${Math.round(119-31*t)})`;}
+    function draw(){
+      const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+      const dpr=canvas.width/w;ctx.setTransform(dpr,0,0,dpr,0,0);
+      const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#0d1b2b");bg.addColorStop(1,"#081522");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+      const cx=w*0.51,cy=h*0.52,scale=Math.min(w*0.39,h*0.49),vertical=scale*0.55;
+      // Far rows first; each cell is split into two shaded triangles.
+      for(let sum=0;sum<=2*(N-2);sum++) for(let j=Math.max(0,sum-(N-2));j<=Math.min(N-2,sum);j++){
+        const i=sum-j, q=j*N+i, q10=q+1, q01=q+N, q11=q+N+1;if(!mask[q]||!mask[q10]||!mask[q01]||!mask[q11])continue;
+        const a=vertex(i,j,cx,cy,scale,vertical),b=vertex(i+1,j,cx,cy,scale,vertical),c=vertex(i,j+1,cx,cy,scale,vertical),d=vertex(i+1,j+1,cx,cy,scale,vertical);
+        for(const tri of [[a,b,d],[a,d,c]]){const avg=(tri[0][2]+tri[1][2]+tri[2][2])/3;ctx.beginPath();ctx.moveTo(tri[0][0],tri[0][1]);ctx.lineTo(tri[1][0],tri[1][1]);ctx.lineTo(tri[2][0],tri[2][1]);ctx.closePath();ctx.fillStyle=color(avg);ctx.fill();}
+      }
+      // Fine mesh lines keep the surface readable without obscuring its color.
+      ctx.lineWidth=.55;ctx.strokeStyle="rgba(186,229,241,.26)";
+      for(let j=1;j<N-1;j+=3){ctx.beginPath();let started=false;for(let i=0;i<N;i++){if(!mask[j*N+i]){started=false;continue;}const p=vertex(i,j,cx,cy,scale,vertical);if(!started){ctx.moveTo(...p);started=true;}else ctx.lineTo(p[0],p[1]);}ctx.stroke();}
+      for(let i=1;i<N-1;i+=3){ctx.beginPath();let started=false;for(let j=0;j<N;j++){if(!mask[j*N+i]){started=false;continue;}const p=vertex(i,j,cx,cy,scale,vertical);if(!started){ctx.moveTo(p[0],p[1]);started=true;}else ctx.lineTo(p[0],p[1]);}ctx.stroke();}
+      ctx.beginPath();ctx.ellipse(cx,cy,scale*.82,scale*.30,0,0,Math.PI*2);ctx.strokeStyle="rgba(88,224,236,.95)";ctx.lineWidth=2;ctx.stroke();
+      // Soft highlight at the strike point.
+      const glow=ctx.createRadialGradient(cx,cy-scale*.22,1,cx,cy-scale*.22,scale*.12);glow.addColorStop(0,"rgba(255,222,166,.45)");glow.addColorStop(1,"rgba(255,222,166,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy-scale*.22,scale*.12,0,Math.PI*2);ctx.fill();
+    }
+    function energy(){let sum=0;for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=j*N+i;if(!mask[q])continue;const v=(curr[q]-prev[q]);const gx=(curr[q+1]-curr[q-1])*.5,gy=(curr[q+N]-curr[q-N])*.5;sum+=v*v+0.5*speed*speed*(gx*gx+gy*gy);}return sum;}
+    function updateStats(){let peak=0;for(let q=0;q<curr.length;q++)if(mask[q])peak=Math.max(peak,Math.abs(curr[q]));$("timeStat").textContent=`${time.toFixed(2)} s`;$("peakStat").textContent=peak.toFixed(3);}
+    function tick(){if(running){step(2);frame++;if(frame%5===0)updateStats();}draw();requestAnimationFrame(tick);}
+    function pointerStrike(e){const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top,w=rect.width,h=rect.height,cx=w*.51,cy=h*.52,scale=Math.min(w*.39,h*.49);const sx=(mx-cx)/scale,sy=(my-cy)/scale,det=.82*.30-(-.58*.30);const x=(.30*sx+.58*sy)/det,y=(.82*sy-.30*sx)/det;if(x*x+y*y<.96)strike(x,y,.85,.075);}
+    $("damping").addEventListener("input",e=>{gamma=Number(e.target.value);$("dampingOut").value=gamma.toFixed(2);});
+    $("speed").addEventListener("input",e=>{speed=Number(e.target.value);$("speedOut").value=speed.toFixed(2);});
+    document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{preset=b.dataset.preset;document.querySelectorAll(".preset").forEach(p=>p.setAttribute("aria-pressed",String(p===b)));reset();}));
+    $("play").addEventListener("click",()=>{running=!running;$("play").textContent=running?"Pause":"Play";$("stateLabel").textContent=running?"Simulation running":"Simulation paused";});
+    $("reset").addEventListener("click",()=>{reset();running=true;$("play").textContent="Pause";$("stateLabel").textContent="Simulation running";});
+    canvas.addEventListener("pointerdown",pointerStrike);window.addEventListener("resize",resize);reset();resize();requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

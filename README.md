@@ -2,7 +2,11 @@
 
 An interactive 3D simulation of a circular drum skin. Strike the membrane, watch waves travel to the fixed rim and reflect back, and adjust damping to hear the math with your eyes: undamped motion rings on, while a lossy membrane settles to rest.
 
-Built with **NumPy** and **Matplotlib**. The numerical core is a small, readable finite-difference solver; the app animates its 2D displacement field as a 3D surface.
+## Live demo
+
+**[Open the interactive browser simulator](https://mohammed-zakee.github.io/wave-equation-simulator/)** — no Python installation is needed for the live version. Click or tap the membrane to strike it, compare strike patterns, and adjust wave speed and damping. The browser demo uses a small JavaScript implementation of the same explicit finite-difference scheme as the Python solver below.
+
+The desktop version is built with **NumPy** and **Matplotlib**. Its numerical core is a small, readable finite-difference solver; the app animates its 2D displacement field as a 3D surface. A dependency-free HTML/JavaScript version is included for GitHub Pages.
 
 ## Preview
 
@@ -28,6 +32,8 @@ Optional parameters:
 ```bash
 python app.py --size 121 --damping 0.08 --speed 1.0
 ```
+
+To view the static browser demo locally, open `index.html` in a modern browser.
 
 Use a grid size of at least 15. Larger grids resolve more detail but take longer to animate. In the window, click inside the circular membrane to strike it, use the damping slider to tune energy loss, press **Space** or Pause/Play to control time, and press **R** to reset.
 
