@@ -62,7 +62,7 @@
     const canvas = document.getElementById("membrane"), ctx = canvas.getContext("2d", {alpha:false});
     const $ = (id) => document.getElementById(id);
     function strike(x=0,y=0,amp=1,width=0.09){
-      for(let j=1;j<N-1;j++) for(let i=1;i<N-1;i++) { if(!mask[j*N+i]) continue; const dx0=coords[i]-x,dy0=coords[j]-y; curr[j*N+i] += amp*Math.exp(-(dx0*dx0+dy0*dy0)/(2*width*width)); }
+      for(let j=1;j<N-1;j++) for(let i=1;i<N-1;i++) { if(!mask[j*N+i]) continue; const q=j*N+i,dx0=coords[i]-x,dy0=coords[j]-y,displacement=amp*Math.exp(-(dx0*dx0+dy0*dy0)/(2*width*width)); curr[q] += displacement; prev[q] += displacement; }
     }
     function reset(){prev.fill(0);curr.fill(0);next.fill(0);time=0;if(preset==="center")strike(0,0);else if(preset==="offcenter")strike(-0.38,0.18);else{strike(-0.3,0,0.72,0.08);strike(0.3,0,0.72,0.08);} updateStats();}
     function step(count=2){

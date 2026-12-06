@@ -56,7 +56,11 @@ class Membrane:
             raise ValueError("width must be positive")
         xx, yy = np.meshgrid(self.coordinates, self.coordinates)
         impulse = amplitude * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * width**2))
-        self.current += impulse * self.mask
+        # Apply the displacement to both time levels so a strike changes the
+        # membrane position without inventing an unintended initial velocity.
+        impulse *= self.mask
+        self.current += impulse
+        self.previous += impulse
         self.current[[0, -1], :] = 0
         self.current[:, [0, -1]] = 0
 
